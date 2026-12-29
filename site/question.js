@@ -1,7 +1,7 @@
 // The question on the home page: find a country on the map, or name the one that is lit. Texts come from the page.
 const card = document.querySelector(".card"), words = JSON.parse(card.dataset.words), part = (id) => card.querySelector("#" + id);
 const title = card.querySelector(".ask b"), note = card.querySelector(".ask span"), row = card.querySelector(".answer");
-const asked = [["prt", "locate"], ["fin", "name"], ["rou", "locate"], ["che", "name"], ["bgr", "locate"], ["isl", "name"], ["lva", "locate"], ["aut", "name"]];
+const asked = [["ken", "locate"], ["mdg", "name"], ["gha", "locate"], ["egy", "name"], ["nam", "locate"], ["dza", "name"], ["sen", "locate"], ["eth", "name"]];
 let turn = 0, open = true;
 const plain = (text) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]/g, "");
 const say = (text, id, other) => text.replace("{a}", words.names[id]).replace("{b}", words.names[other] ?? "");

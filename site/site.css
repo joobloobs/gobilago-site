@@ -14,7 +14,8 @@
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--canvas); color: var(--ink); font: 19px/1.5 system-ui, sans-serif; }
+/* A card that leaves goes past the edge. */
+body { overflow-x: clip; margin: 0; background: var(--canvas); color: var(--ink); font: 19px/1.5 system-ui, sans-serif; }
 a { color: var(--link); text-underline-offset: .2em; }
 :focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
 h1, h2, p { margin: 0; }
@@ -38,8 +39,8 @@ header nav a { color: var(--quiet); text-decoration: none; padding: 12px 0 12px 
 .card .ask { padding: 28px 32px 0; min-height: 96px; }
 .card .ask b { display: block; font-size: 28px; line-height: 1.2; font-weight: 700; }
 .card .ask span { font-size: 17px; }
-.card svg { display: block; width: 100%; height: auto; touch-action: manipulation; }
-.card path { fill: var(--land); stroke: var(--edge); stroke-width: .12; }
+.card svg { display: block; width: 100%; height: 470px; touch-action: manipulation; }
+.card path { fill: var(--land); stroke: var(--edge); stroke-width: .2; }
 .card.locate path { cursor: pointer; }
 @media (hover: hover) { .card.locate path:hover { fill: #7E8CEA; } }
 .card path.missed { fill: var(--missed); }
@@ -54,10 +55,6 @@ header nav a { color: var(--quiet); text-decoration: none; padding: 12px 0 12px 
 .part h2 { font-size: 32px; margin-bottom: 16px; }
 .part p { max-width: 30em; }
 .part p + p { margin-top: 20px; }
-.part table { width: 100%; border-collapse: collapse; }
-.part th { text-align: left; font-weight: 600; font-size: 16px; color: var(--quiet); padding: 6px 24px 12px 0; }
-.part td { width: 50%; padding: 14px 24px 14px 0; vertical-align: top; border-top: 1px solid var(--line); }
-.part td + td { font-weight: 600; padding-right: 0; }
 .part .caption { font-size: 16px; font-weight: 600; color: var(--quiet); padding: 6px 0 12px; }
 .part ul, .part ol { list-style: none; margin: 0; padding: 0; }
 .waits li { display: grid; grid-template-columns: 7em minmax(0, 1fr); align-items: center; padding: 9px 0; }
@@ -80,12 +77,14 @@ header nav a { color: var(--quiet); text-decoration: none; padding: 12px 0 12px 
 footer { border-top: 1px solid var(--line); padding-top: 28px; padding-bottom: 48px; color: var(--quiet); font-size: 16px; display: flex; flex-wrap: wrap; gap: 4px 24px; }
 footer a { color: var(--quiet); padding: 8px 0; }
 footer span { padding: 8px 0; margin-right: auto; }
+footer .others { flex-basis: 100%; }
 
 @media (max-width: 860px) {
   body { font-size: 18px; }
   .first { grid-template-columns: minmax(0, 1fr); gap: 48px; padding: 40px 0 80px; }
   .first .lead { font-size: 20px; }
   .card { margin: 0 -8px; }
+  .card svg { height: 400px; }
   .part { grid-template-columns: minmax(0, 1fr); padding: 44px 0; }
   .part h2 { font-size: 28px; }
   .text thead { display: none; }

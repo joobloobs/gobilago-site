@@ -1,0 +1,80 @@
+/* The five ways to answer. Colours are those of the cards of the app, by day and at night. */
+.ways { --type: oklch(.68 .185 34); --draw: oklch(.815 .155 84); --point: oklch(.735 .12 174); --listen: oklch(.725 .15 326); --say: oklch(.74 .13 236); min-width: 0; }
+.way.type { --hue: 34; --bright: var(--type); } .way.draw { --hue: 84; --bright: var(--draw); } .way.point { --hue: 174; --bright: var(--point); }
+.way.listen { --hue: 326; --bright: var(--listen); } .way.say { --hue: 236; --bright: var(--say); }
+.way { --dark: oklch(.18 .05 var(--hue)); --ground: var(--bright); --mark: var(--dark); }
+@media (prefers-color-scheme: dark) { .way { --ground: var(--dark); --mark: var(--bright); } }
+
+.stage { position: relative; height: 420px; }
+.way { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--ground); color: var(--mark); border-radius: 8px; padding: 28px 32px 24px; visibility: hidden; }
+.way.on { visibility: visible; }
+.part .way p { max-width: none; margin: 0; }
+.asks b { display: block; font-size: 28px; line-height: 1.2; }
+.asks span, .ends span { font-size: 17px; }
+.does { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; }
+.does svg { display: block; fill: none; stroke: currentColor; }
+.ends { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.ends svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.ends span { margin-left: auto; }
+
+.field { width: min(100%, 340px); height: 60px; display: flex; align-items: center; border-bottom: 3px solid; font-size: 30px; font-weight: 600; }
+.field i, .line i { font-style: normal; }
+.field b { width: 3px; height: 34px; margin-left: 3px; background: currentColor; }
+.square { height: 230px; stroke-width: 6; stroke-linecap: round; }
+.does .square .guide { stroke-width: .6; stroke-dasharray: 2 2; }
+.flower { height: 240px; max-width: 100%; stroke-width: 2.5; stroke-linejoin: round; }
+.flower path { fill: var(--ground); }
+.flower .stigma { fill: currentColor; }
+.flower .finger { fill: currentColor; fill-opacity: .3; stroke-width: 3; }
+.notes { width: min(100%, 300px); stroke-width: 1.5; }
+.notes circle { fill: currentColor; transform-box: fill-box; transform-origin: center; }
+.line { font-size: 26px; line-height: 1.35; font-weight: 600; }
+
+.turns { display: flex; gap: 8px; margin-top: 16px; }
+.turns button { flex: 1; font: inherit; font-size: 16px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--quiet); cursor: pointer; text-align: left; position: relative; }
+.turns button:not(.hold)::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--line); }
+.turns button:not(.hold)::after { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--ink); transform: scaleX(0); transform-origin: left; }
+.turns [aria-current=true] { color: var(--ink); font-weight: 600; }
+.turns button[aria-current=true]:not(.hold)::after { transform: none; }
+.turns .hold { flex: none; width: 44px; display: none; place-items: center; }
+.hold::before { content: ""; width: 4px; box-sizing: content-box; height: 14px; border: solid currentColor; border-width: 0 4px; }
+.hold.held::before { width: 0; height: 0; border-width: 8px 0 8px 13px; border-color: transparent transparent transparent currentColor; }
+
+/* Without the wish for less motion, each card plays, then leaves to the right. */
+@media (prefers-reduced-motion: no-preference) {
+  .turns .hold { display: grid; }
+  .still, .still *, .still *::before, .still *::after { animation-play-state: paused !important; }
+  .way.on { animation: rise .35s ease-out both; }
+  .way.gone { visibility: visible; z-index: 1; animation: leave .45s ease-in both; }
+  .on .field i { animation: come 1ms var(--at) both; }
+  .on .field b { animation: blink 1s steps(1) 6; }
+  .on .square path:not(.guide) { stroke-dasharray: 1 2; animation: write .5s var(--at) ease-in-out both; }
+  .on .flower .finger { animation: reach 1.7s .8s cubic-bezier(.4, 0, .2, 1) both; }
+  .on .flower .stigma { animation: fill .15s 2.25s both; }
+  .on .notes circle { animation: sound .7s var(--at) ease-out both; }
+  .on .line i { animation: word .25s var(--at) both; }
+  .on .ends b, .on .ends span { animation: word .25s var(--at) both; }
+  .on .ends path { stroke-dasharray: 1 2; animation: write .3s var(--at) ease-out both; }
+  .turns [aria-current=true]::after { animation: turn 5s linear both; }
+  .turns .draw::after, .turns .listen::after, .turns .say::after { animation-duration: 6.8s !important; }
+}
+@keyframes rise { from { transform: scale(.97); } }
+@keyframes leave { to { transform: translateX(60%) rotate(5deg); opacity: 0; visibility: hidden; } }
+@keyframes come { from { font-size: 0; } }
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes write { from { stroke-dashoffset: 1.02; opacity: 0; } 1% { opacity: 1; } to { stroke-dashoffset: 0; } }
+@keyframes reach { from { transform: translate(120px, 150px); opacity: 0; } 20% { opacity: 1; } 75% { transform: none; r: 15px; } 87% { r: 10px; } }
+@keyframes fill { from { fill-opacity: 0; } }
+@keyframes sound { from { transform: scale(.6); opacity: .25; } 30% { transform: scale(1.5); opacity: 1; } }
+@keyframes word { from { opacity: 0; } }
+@keyframes turn { from { transform: scaleX(0); } }
+
+@media (max-width: 860px) {
+  .stage { height: 400px; }
+  .way { padding: 24px 24px 20px; }
+  .turns { gap: 6px; }
+  .turns button { font-size: 15px; }
+  .line { font-size: 23px; }
+  .ends { font-size: 16px; }
+  .ends span { font-size: 15px; }
+}

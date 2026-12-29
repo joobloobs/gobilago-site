@@ -1,17 +1,18 @@
-"""Writes the pages of the site: python3 build.py"""
-import html, json, re
+"""Writes the pages of the site into site/: python3 build.py"""
+import html, json, re, shutil
 from pathlib import Path
 
+from ways import ways
+
 here = Path(__file__).resolve().parent
+site = here / "site"
 STORE = "https://apps.apple.com/app/id6780309009"
 HOME = {
     "en": dict(
         title="Gobilago: learn anything, remember it forever", about="Gobilago asks a question, you answer from memory, and it chooses the day to ask you again.",
         h1="Learn anything. Remember it forever.", lead="Gobilago asks a question and you answer from memory. Then it chooses the day to ask you again.",
         get="Get it on the App Store", under="Free, without ads.",
-        asks=dict(title="You answer from memory", text="There is no multiple choice. You type, draw or point, and Gobilago checks. For a long answer, you say it, then compare.", head=("You see", "You do"), rows=[
-            ("“to eat”, in Japanese", "Type 食べる"), ("“tree”, in Japanese", "Draw 木, with its strokes in the right order"), ("“Kenya”, and a map without names", "Touch the country"),
-            ("Two notes, played", "Name the interval"), ("Shall I compare thee to a summer’s day?", "Say the next line, then compare")]),
+        asks=dict(title="You answer from memory", text="There is no multiple choice. You type, draw or point, and Gobilago checks. For a long answer, you say it, then compare."),
         days=dict(title="Each card comes back on the right day", text="Every time you know a card, the wait gets longer. When you miss it, it comes back soon. You open the app, and the day’s cards are there.",
                   caption="A card you know every time comes back after:", waits=[("1 day", 1), ("3 days", 3), ("8 days", 8), ("3 weeks", 22), ("2 months", 62), ("6 months", 180)]),
         make=dict(title="Make your own cards, or take ours", text="A card can hold words, a photo, a sound, a map or a drawing you mark yourself. You can share your collections and add those of others. To begin, there are 24 of ours, among them:",
@@ -24,9 +25,7 @@ HOME = {
         title="Gobilago : apprenez n’importe quoi, retenez-le pour de bon", about="Gobilago pose une question, vous répondez de mémoire, et il choisit le jour où il vous la reposera.",
         h1="Apprenez n’importe quoi. Retenez-le pour de bon.", lead="Gobilago pose une question et vous répondez de mémoire. Ensuite, il choisit le jour où il vous la reposera.",
         get="Télécharger sur l’App Store", under="Gratuit, sans publicité.",
-        asks=dict(title="Vous répondez de mémoire", text="Il n’y a pas de choix multiple. Vous tapez, dessinez ou montrez, et Gobilago vérifie. Pour une longue réponse, vous la dites, puis vous comparez.", head=("Vous voyez", "Vous faites"), rows=[
-            ("« manger », en japonais", "Tapez 食べる"), ("« arbre », en japonais", "Dessinez 木, avec ses traits dans le bon ordre"), ("« Kenya », et une carte sans les noms", "Touchez le pays"),
-            ("Deux notes, jouées", "Nommez l’intervalle"), ("Demain, dès l’aube, à l’heure où blanchit la campagne,", "Dites le vers suivant, puis comparez")]),
+        asks=dict(title="Vous répondez de mémoire", text="Il n’y a pas de choix multiple. Vous tapez, dessinez ou montrez, et Gobilago vérifie. Pour une longue réponse, vous la dites, puis vous comparez."),
         days=dict(title="Chaque carte revient le bon jour", text="Chaque fois que vous savez une carte, l’attente s’allonge. Quand vous la manquez, elle revient vite. Vous ouvrez l’app, et les cartes du jour sont là.",
                   caption="Une carte que vous savez à chaque fois revient après :", waits=[("1 jour", 1), ("3 jours", 3), ("8 jours", 8), ("3 semaines", 22), ("2 mois", 62), ("6 mois", 180)]),
         make=dict(title="Créez vos cartes, ou prenez les nôtres", text="Une carte peut contenir des mots, une photo, un son, une carte de géographie ou un dessin que vous annotez. Vous pouvez partager vos collections et ajouter celles des autres. Pour commencer, il y en a 24 de nous, dont :",
@@ -36,8 +35,9 @@ HOME = {
         words=dict(where="{a} : où est-ce ?", touch="Touchez le pays sur la carte.", which="Quel est ce pays ?", type="Tapez son nom.", check="Vérifier", show="Montrer", next="Suivant",
                    right="Trouvé. Dans l’app, il reviendrait dans quelques jours.", wrong="Vous avez touché : {b}. Dans l’app, celui-ci reviendrait aujourd’hui.", shown="Dans l’app, celui-ci reviendrait aujourd’hui.", no="Pas celui-ci. Essayez encore.")),
 }
+OTHERS = {"en": ("https://jubattapp.com/", "See other apps"), "fr": ("https://jubattapp.com/fr/", "Voir les autres apps")}
 LINKS = {"en": [("support", "Support"), ("privacy", "Privacy"), ("terms", "Terms")], "fr": [("support", "Aide"), ("privacy", "Confidentialité"), ("terms", "Conditions")]}
-MAP = json.loads((here / "text/europe.json").read_text())
+MAP = json.loads((here / "text/africa.json").read_text())
 LOGO = re.sub(r' fill="#\w+"', ' fill="currentColor"', (here / "text/gobilago.svg").read_text()).strip()
 
 
@@ -68,25 +68,26 @@ def home(language):
     words = html.escape(json.dumps(t["words"] | {"names": places}, ensure_ascii=False))
     paths = "".join(f'<path id="{p["id"]}" d="{p["d"]}"/>' for p in MAP["parts"])
     a, d, m = t["asks"], t["days"], t["make"]
-    rows = "".join(f"<tr><td>{see}</td><td>{do}</td></tr>" for see, do in a["rows"])
     # The bars have the length of the wait, the last one being the whole width.
     waits = "".join(f'<li><span>{name}</span><i style="width:{max(0.6, days / d["waits"][-1][1] * 100):.1f}%"></i></li>' for name, days in d["waits"])
     names = "".join(f"<li>{n}</li>" for n in m["names"])
     return f'''<div class="first"><div><h1>{t["h1"]}</h1><p class="lead">{t["lead"]}</p><a class="get" href="{STORE}">{t["get"]}</a><p class="under">{t["under"]}</p></div>
 <div class="card" data-words="{words}"><div class="ask" aria-live="polite"><b></b><span></span></div><svg viewBox="{MAP["box"]}" aria-hidden="true">{paths}</svg><div class="answer"></div></div></div>
-<section class="part"><div><h2>{a["title"]}</h2><p>{a["text"]}</p></div><table><thead><tr><th>{a["head"][0]}</th><th>{a["head"][1]}</th></tr></thead><tbody>{rows}</tbody></table></section>
+<section class="part"><div><h2>{a["title"]}</h2><p>{a["text"]}</p></div>{ways(language)}</section>
 <section class="part"><div><h2>{d["title"]}</h2><p>{d["text"]}</p></div><div><p class="caption">{d["caption"]}</p><ol class="waits">{waits}</ol></div></section>
 <section class="part"><div><h2>{m["title"]}</h2><p>{m["text"]}</p></div><ul class="names">{names}</ul></section>
 <section class="part"><div><h2>{t["yours"]}</h2></div><div>{"".join(f"<p>{p}</p>" for p in t["points"])}</div></section>
-<script src="/question.js"></script>'''
+<script src="/question.js"></script>
+<script type="module" src="/ways.js"></script>'''
 
 
 def page(language, name):
-    other = "fr" if language == "en" else "en"; file = "" if name == "index" else f"{name}.html"; at = {"en": f"/{file}", "fr": f"/fr/{file}"}
+    other = "fr" if language == "en" else "en"; file = "" if name in ("index", "404") else name; at = {"en": f"/{file}", "fr": f"/fr/{file}"}
     if name == "index": title, about, body = HOME[language]["title"], HOME[language]["about"], home(language)
     else:
         source = (here / f"text/{name}.{language}.md").read_text(); title = source.split("\n")[0][2:] + " · Gobilago"; about = title; body = text_page(source)
-    links = "".join(f'<a href="{"/fr" if language == "fr" else ""}/{n}.html">{t}</a>' for n, t in LINKS[language])
+    links = "".join(f'<a href="{"/fr" if language == "fr" else ""}/{n}">{t}</a>' for n, t in LINKS[language]); others, see = OTHERS[language]
+    styles = '\n<link rel="stylesheet" href="/ways.css">' if name == "index" else ""
     return f'''<!doctype html>
 <html lang="{language}">
 <head>
@@ -99,21 +100,24 @@ def page(language, name):
 <link rel="alternate" hreflang="en" href="https://gobilago.com{at["en"]}">
 <link rel="alternate" hreflang="fr" href="https://gobilago.com{at["fr"]}">
 <link rel="alternate" hreflang="x-default" href="https://gobilago.com{at["en"]}">
-<link rel="icon" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-180.png">
-<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/site.css">{styles}
 </head>
 <body>
 <header><a class="word" href="{"/fr/" if language == "fr" else "/"}">{LOGO}</a><nav><a href="{at[other]}" lang="{other}" hreflang="{other}">{"Français" if other == "fr" else "English"}</a></nav></header>
 <main>
 {body}
 </main>
-<footer><span>Gobilago</span>{links}<a href="mailto:contact@gobilago.com">contact@gobilago.com</a></footer>
+<footer><span>Gobilago</span>{links}<a href="mailto:contact@gobilago.com">contact@gobilago.com</a><a class="others" href="{others}">{see}</a></footer>
 </body>
 </html>
 '''
 
 
-for language, folder in (("en", here), ("fr", here / "fr")):
+shutil.copytree(here / "static", site, dirs_exist_ok=True)
+for language, folder in (("en", site), ("fr", site / "fr")):
     folder.mkdir(exist_ok=True)
     for name in ("index", "support", "privacy", "terms"): (folder / f"{name}.html").write_text(page(language, name))
+# Shown by Cloudflare for any address that does not exist.
+(site / "404.html").write_text(page("en", "404"))
