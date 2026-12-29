@@ -6,8 +6,8 @@ from ways import ways
 
 here = Path(__file__).resolve().parent
 site = here / "site"
-# static/app-store-qr.svg holds the same address; it was made by tools/make-qr.swift of jubattapp-site.
-STORE = "https://apps.apple.com/app/id6780309009"
+# static/app-store-qr.svg holds the address without a country, which opens the store of the phone; it was made by tools/make-qr.swift of jubattapp-site.
+STORE = {"en": "https://apps.apple.com/us/app/id6780309009", "fr": "https://apps.apple.com/fr/app/id6780309009"}
 HOME = {
     "en": dict(
         title="Gobilago: learn anything, remember it forever", about="Gobilago asks a question, you answer from memory, and it chooses the day to ask you again.",
@@ -72,7 +72,7 @@ def home(language):
     # The bars have the length of the wait, the last one being the whole width.
     waits = "".join(f'<li><span>{name}</span><i style="width:{max(0.6, days / d["waits"][-1][1] * 100):.1f}%"></i></li>' for name, days in d["waits"])
     names = "".join(f"<li>{n}</li>" for n in m["names"])
-    return f'''<div class="first"><div><h1>{t["h1"]}</h1><p class="lead">{t["lead"]}</p><div class="store"><div><a class="get" href="{STORE}">{t["get"]}</a><p class="under">{t["under"]}</p></div><p class="scan"><img src="/app-store-qr.svg" width="88" height="88" alt=""><span>{t["scan"]}</span></p></div></div>
+    return f'''<div class="first"><div><h1>{t["h1"]}</h1><p class="lead">{t["lead"]}</p><div class="store"><div><a class="get" href="{STORE[language]}">{t["get"]}</a><p class="under">{t["under"]}</p></div><p class="scan"><img src="/app-store-qr.svg" width="88" height="88" alt=""><span>{t["scan"]}</span></p></div></div>
 <div class="card" data-words="{words}"><div class="ask" aria-live="polite"><b></b><span></span></div><svg viewBox="{MAP["box"]}" aria-hidden="true">{paths}</svg><div class="answer"></div></div></div>
 <section class="part"><div><h2>{a["title"]}</h2><p>{a["text"]}</p></div>{ways(language)}</section>
 <section class="part"><div><h2>{d["title"]}</h2><p>{d["text"]}</p></div><div><p class="caption">{d["caption"]}</p><ol class="waits">{waits}</ol></div></section>
