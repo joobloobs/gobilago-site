@@ -34,6 +34,12 @@ header nav a { color: var(--quiet); text-decoration: none; padding: 12px 0 12px 
 .first .lead { font-size: 22px; line-height: 1.45; margin: 24px 0 32px; max-width: 24em; }
 .get { display: inline-block; background: var(--blue); color: #fff; font-weight: 600; text-decoration: none; padding: 14px 24px; border-radius: 8px; }
 .under { color: var(--quiet); font-size: 16px; margin-top: 12px; }
+.store { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.scan { display: flex; align-items: center; gap: 12px; font-size: 16px; line-height: 1.35; color: var(--quiet); }
+.scan img { flex: none; border-radius: 8px; }
+.scan span { max-width: 5.5em; }
+/* On a phone, the button itself is the way in. */
+@media (max-width: 860px), (hover: none) { .scan { display: none; } }
 
 .card { background: var(--sea); color: #fff; border-radius: 8px; overflow: hidden; }
 .card .ask { padding: 28px 32px 0; min-height: 96px; }

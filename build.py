@@ -6,12 +6,13 @@ from ways import ways
 
 here = Path(__file__).resolve().parent
 site = here / "site"
+# static/app-store-qr.svg holds the same address; it was made by tools/make-qr.swift of jubattapp-site.
 STORE = "https://apps.apple.com/app/id6780309009"
 HOME = {
     "en": dict(
         title="Gobilago: learn anything, remember it forever", about="Gobilago asks a question, you answer from memory, and it chooses the day to ask you again.",
         h1="Learn anything. Remember it forever.", lead="Gobilago asks a question and you answer from memory. Then it chooses the day to ask you again.",
-        get="Get it on the App Store", under="Free, without ads.",
+        get="Get it on the App Store", scan="Or scan this code.", under="Free, without ads.",
         asks=dict(title="You answer from memory", text="There is no multiple choice. You type, draw or point, and Gobilago checks. For a long answer, you say it, then compare."),
         days=dict(title="Each card comes back on the right day", text="Every time you know a card, the wait gets longer. When you miss it, it comes back soon. You open the app, and the day’s cards are there.",
                   caption="A card you know every time comes back after:", waits=[("1 day", 1), ("3 days", 3), ("8 days", 8), ("3 weeks", 22), ("2 months", 62), ("6 months", 180)]),
@@ -24,7 +25,7 @@ HOME = {
     "fr": dict(
         title="Gobilago : apprenez n’importe quoi, retenez-le pour de bon", about="Gobilago pose une question, vous répondez de mémoire, et il choisit le jour où il vous la reposera.",
         h1="Apprenez n’importe quoi. Retenez-le pour de bon.", lead="Gobilago pose une question et vous répondez de mémoire. Ensuite, il choisit le jour où il vous la reposera.",
-        get="Télécharger sur l’App Store", under="Gratuit, sans publicité.",
+        get="Voir sur l’App Store", scan="Ou scannez ce code.", under="Gratuit, sans publicité.",
         asks=dict(title="Vous répondez de mémoire", text="Il n’y a pas de choix multiple. Vous tapez, dessinez ou montrez, et Gobilago vérifie. Pour une longue réponse, vous la dites, puis vous comparez."),
         days=dict(title="Chaque carte revient le bon jour", text="Chaque fois que vous savez une carte, l’attente s’allonge. Quand vous la manquez, elle revient vite. Vous ouvrez l’app, et les cartes du jour sont là.",
                   caption="Une carte que vous savez à chaque fois revient après :", waits=[("1 jour", 1), ("3 jours", 3), ("8 jours", 8), ("3 semaines", 22), ("2 mois", 62), ("6 mois", 180)]),
@@ -71,7 +72,7 @@ def home(language):
     # The bars have the length of the wait, the last one being the whole width.
     waits = "".join(f'<li><span>{name}</span><i style="width:{max(0.6, days / d["waits"][-1][1] * 100):.1f}%"></i></li>' for name, days in d["waits"])
     names = "".join(f"<li>{n}</li>" for n in m["names"])
-    return f'''<div class="first"><div><h1>{t["h1"]}</h1><p class="lead">{t["lead"]}</p><a class="get" href="{STORE}">{t["get"]}</a><p class="under">{t["under"]}</p></div>
+    return f'''<div class="first"><div><h1>{t["h1"]}</h1><p class="lead">{t["lead"]}</p><div class="store"><div><a class="get" href="{STORE}">{t["get"]}</a><p class="under">{t["under"]}</p></div><p class="scan"><img src="/app-store-qr.svg" width="88" height="88" alt=""><span>{t["scan"]}</span></p></div></div>
 <div class="card" data-words="{words}"><div class="ask" aria-live="polite"><b></b><span></span></div><svg viewBox="{MAP["box"]}" aria-hidden="true">{paths}</svg><div class="answer"></div></div></div>
 <section class="part"><div><h2>{a["title"]}</h2><p>{a["text"]}</p></div>{ways(language)}</section>
 <section class="part"><div><h2>{d["title"]}</h2><p>{d["text"]}</p></div><div><p class="caption">{d["caption"]}</p><ol class="waits">{waits}</ol></div></section>
