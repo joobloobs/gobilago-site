@@ -17,9 +17,10 @@ Only what the feature you use needs:
 | Publish a collection | The collection. It is public, with your public name | Supabase. OpenAI checks its texts, its pictures and your public name, without your account | Until you withdraw it |
 | Buy Premium | The purchase, never your card | Apple, RevenueCat, Supabase | As long as your account |
 | Turn on sync | A copy of your library and answers | Supabase | Until you delete it, or 12 months after Premium ends |
-| Write to us or report something | Your message, the version of the app, the kind of device | Supabase | 90 days; a report, as long as your account |
+| Write to us | Your message, your email address if you leave it, the version of the app, the kind of device | Cloudflare | One year |
+| Report something | Your report | Supabase | As long as your account |
 
-Our database is in Zurich. Supabase, OpenAI and RevenueCat are companies in the United States and work for us under the standard data protection clauses.
+Our database is in Zurich. Supabase, OpenAI, RevenueCat and Cloudflare are companies in the United States and work for us under the standard data protection clauses.
 
 We use this to give you what you asked for, to keep the Library safe, and to answer you.
 

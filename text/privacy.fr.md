@@ -17,9 +17,10 @@ Seulement ce dont a besoin la fonction que vous utilisez :
 | Publiez une collection | La collection. Elle est publique, avec votre nom public | Supabase. OpenAI contrôle ses textes, ses images et votre nom public, sans votre compte | Jusqu'à ce que vous la retiriez |
 | Achetez Premium | L'achat, jamais votre carte | Apple, RevenueCat, Supabase | Aussi longtemps que votre compte |
 | Activez la synchronisation | Une copie de votre bibliothèque et de vos réponses | Supabase | Jusqu'à ce que vous la supprimiez, ou 12 mois après la fin de Premium |
-| Nous écrivez ou signalez quelque chose | Votre message, la version de l'app, le type d'appareil | Supabase | 90 jours ; un signalement, aussi longtemps que votre compte |
+| Nous écrivez | Votre message, votre adresse e-mail si vous la laissez, la version de l'app, le type d'appareil | Cloudflare | Un an |
+| Signalez quelque chose | Votre signalement | Supabase | Aussi longtemps que votre compte |
 
-Notre base de données est à Zurich. Supabase, OpenAI et RevenueCat sont des entreprises des États-Unis et travaillent pour nous selon les clauses types de protection des données.
+Notre base de données est à Zurich. Supabase, OpenAI, RevenueCat et Cloudflare sont des entreprises des États-Unis et travaillent pour nous selon les clauses types de protection des données.
 
 Nous utilisons cela pour vous donner ce que vous avez demandé, garder la Bibliothèque sûre et vous répondre.
 
